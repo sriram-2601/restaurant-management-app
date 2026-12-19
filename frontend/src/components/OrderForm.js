@@ -1,20 +1,34 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Typography, Grid, Card, CardContent, Button, TextField, List, ListItem, ListItemText } from '@mui/material';
-import axios from 'axios';
+import { Container, Typography, Grid, Card, CardContent, Button, TextField, List, ListItem, ListItemText, Alert } from '@mui/material';
+import { apiClient, getAuthHeaders, getStoredCart, saveStoredCart } from '../api';
 
 function OrderForm() {
   const [menuItems, setMenuItems] = useState([]);
-  const [orderItems, setOrderItems] = useState([]);
+  const [orderItems, setOrderItems] = useState(() => getStoredCart());
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
+  const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
     fetchMenu();
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || 'null');
+      if (user) {
+        if (user.name) setCustomerName(user.name);
+        if (user.email) setCustomerEmail(user.email);
+      }
+    } catch {
+      // Ignore malformed stored user
+    }
   }, []);
+
+  useEffect(() => {
+    saveStoredCart(orderItems);
+  }, [orderItems]);
 
   const fetchMenu = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/menu');
+      const response = await apiClient.get('/api/menu');
       setMenuItems(response.data);
     } catch (error) {
       console.error('Error fetching menu:', error);
@@ -22,29 +36,33 @@ function OrderForm() {
   };
 
   const addToOrder = (item) => {
-    const existingItem = orderItems.find(orderItem => orderItem._id === item._id);
+    const existingItem = orderItems.find((orderItem) => orderItem._id === item._id);
     if (existingItem) {
-      setOrderItems(orderItems.map(orderItem =>
-        orderItem._id === item._id
-          ? { ...orderItem, quantity: orderItem.quantity + 1 }
-          : orderItem
-      ));
+      setOrderItems(
+        orderItems.map((orderItem) =>
+          orderItem._id === item._id
+            ? { ...orderItem, quantity: orderItem.quantity + 1 }
+            : orderItem
+        )
+      );
     } else {
       setOrderItems([...orderItems, { ...item, quantity: 1 }]);
     }
   };
 
   const removeFromOrder = (itemId) => {
-    setOrderItems(orderItems.filter(item => item._id !== itemId));
+    setOrderItems(orderItems.filter((item) => item._id !== itemId));
   };
 
   const updateQuantity = (itemId, quantity) => {
     if (quantity <= 0) {
       removeFromOrder(itemId);
     } else {
-      setOrderItems(orderItems.map(item =>
-        item._id === itemId ? { ...item, quantity } : item
-      ));
+      setOrderItems(
+        orderItems.map((item) =>
+          item._id === itemId ? { ...item, quantity } : item
+        )
+      );
     }
   };
 
@@ -53,21 +71,27 @@ function OrderForm() {
   };
 
   const placeOrder = async () => {
+    setFeedback(null);
+    const headers = getAuthHeaders();
+    if (!headers.Authorization) {
+      setFeedback({ type: 'warning', text: 'Please login as a customer before placing an order.' });
+      return;
+    }
+
     try {
       const orderData = {
         customerName,
         customerEmail,
-        items: orderItems.map(item => ({ item: item._id, quantity: item.quantity })),
-        totalAmount: calculateTotal()
+        items: orderItems.map((item) => ({ menuItem: item._id, quantity: item.quantity })),
+        totalAmount: calculateTotal(),
       };
-      await axios.post('http://localhost:5000/api/orders', orderData);
-      alert('Order placed successfully!');
+      await apiClient.post('/api/orders', orderData, { headers });
+      setFeedback({ type: 'success', text: 'Order placed successfully!' });
       setOrderItems([]);
-      setCustomerName('');
-      setCustomerEmail('');
+      saveStoredCart([]);
     } catch (error) {
-      console.error('Error placing order:', error);
-      alert('Error placing order. Please try again.');
+      const msg = error.response?.data?.message || 'Error placing order. Please try again.';
+      setFeedback({ type: 'error', text: msg });
     }
   };
 
@@ -76,13 +100,18 @@ function OrderForm() {
       <Typography variant="h4" gutterBottom>
         Place Your Order
       </Typography>
+      {feedback && (
+        <Alert severity={feedback.type} style={{ marginBottom: '1rem' }}>
+          {feedback.text}
+        </Alert>
+      )}
       <Grid container spacing={3}>
         <Grid item xs={12} md={8}>
           <Typography variant="h6" gutterBottom>
             Menu Items
           </Typography>
           <Grid container spacing={2}>
-            {menuItems.map(item => (
+            {menuItems.map((item) => (
               <Grid item xs={12} sm={6} md={4} key={item._id}>
                 <Card>
                   <CardContent>
@@ -127,7 +156,7 @@ function OrderForm() {
             style={{ marginBottom: '1rem' }}
           />
           <List>
-            {orderItems.map(item => (
+            {orderItems.map((item) => (
               <ListItem key={item._id}>
                 <ListItemText
                   primary={`${item.name} x${item.quantity}`}

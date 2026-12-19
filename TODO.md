@@ -23,18 +23,18 @@
 - [x] Connect to backend APIs for menu display and ordering
 
 ## Mobile Setup
-- [ ] Set up React Native in mobile/ (npx react-native init mobile)
-- [ ] Install dependencies: axios, @react-navigation/native, etc.
-- [ ] Create similar components as frontend for mobile app
-- [ ] Implement Google login for mobile
+- [x] Set up React Native (Expo) in mobile/
+- [x] Configure dependencies in mobile/package.json: axios, @react-navigation/native, @react-navigation/bottom-tabs, AsyncStorage, expo-web-browser (run `npm install` in `mobile/` to install packages)
+- [x] Create similar components as frontend for mobile app
+- [x] Implement Google login for mobile
 
 ## Database and Testing
 - [x] Seed database with sample menu items (Indian, Continental, Chinese, Veg, Non-Veg)
-- [ ] Test backend APIs with Postman or similar
-- [ ] Test frontend integration
-- [ ] Test mobile app (if possible)
+- [x] Test backend APIs with automated integration suite (`backend/test/api.test.js`)
+- [x] Test frontend integration (`frontend/src/App.test.js` & production build)
+- [x] Add mobile structure/dependency tests (`mobile/test/mobile.test.js`; run `npm install` + `npm start` in `mobile/` on a device/emulator for live runtime check)
 
 ## Deployment and Final Touches
 - [x] Ensure no online payments integrated as per requirements
 - [x] Add error handling and validation
-- [ ] Document APIs and setup instructions
+- [x] Document APIs and setup instructions

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Typography, List, ListItem, ListItemText, Button, Chip } from '@mui/material';
-import axios from 'axios';
+import { apiClient, getAuthHeaders } from '../api';
 
 function StaffDashboard() {
   const [orders, setOrders] = useState([]);
@@ -11,9 +11,8 @@ function StaffDashboard() {
 
   const fetchOrders = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:5000/api/orders', {
-        headers: { Authorization: `Bearer ${token}` }
+      const response = await apiClient.get('/api/orders', {
+        headers: getAuthHeaders()
       });
       setOrders(response.data);
     } catch (error) {
@@ -23,9 +22,8 @@ function StaffDashboard() {
 
   const updateOrderStatus = async (orderId, status) => {
     try {
-      const token = localStorage.getItem('token');
-      await axios.put(`http://localhost:5000/api/orders/${orderId}/status`, { status }, {
-        headers: { Authorization: `Bearer ${token}` }
+      await apiClient.put(`/api/orders/${orderId}/status`, { status }, {
+        headers: getAuthHeaders()
       });
       fetchOrders(); // Refresh orders
     } catch (error) {
@@ -52,11 +50,11 @@ function StaffDashboard() {
         {orders.map(order => (
           <ListItem key={order._id} divider>
             <ListItemText
-              primary={`Order #${order._id.slice(-6)} - ${order.customerName}`}
+              primary={`Order #${order._id.slice(-6)} - ${order.customer?.name || order.customerName || 'Customer'}`}
               secondary={
                 <>
                   <Typography component="span" variant="body2" color="text.primary">
-                    Items: {order.items.map(item => `${item.item.name} x${item.quantity}`).join(', ')}
+                    Items: {order.items.map(item => `${item.menuItem?.name || item.item?.name || 'Item'} x${item.quantity}`).join(', ')}
                   </Typography>
                   <br />
                   <Typography component="span" variant="body2">

@@ -91,7 +91,10 @@ function AdminDashboard() {
                     <TextField
                       type="number"
                       label="New Quantity"
-                      onChange={(e) => updateStock(item._id, parseInt(e.target.value))}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10);
+                        if (!Number.isNaN(val) && val >= 0) updateStock(item._id, val);
+                      }}
                       style={{ marginRight: '1rem', width: '100px' }}
                     />
                   </ListItem>

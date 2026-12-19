@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Restaurant App",
+    "slug": "restaurant-mobile",
+    "version": "1.0.0",
+    "scheme": "restaurantapp",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1976d2"
+      }
+    }
+  }
+}
